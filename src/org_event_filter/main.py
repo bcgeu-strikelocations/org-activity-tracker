@@ -11,9 +11,11 @@ load_dotenv()
 events_considered = [
     "CreateEvent",
     "PullRequestEvent",
-    "PullRequestReviewEvent"
+    "PullRequestReviewEvent",
+    "PullRequestReviewCommentEvent",
     "PushEvent",
 ]
+
 
 repos = [
     'cas-registration', # CAS OBPS
@@ -36,7 +38,12 @@ def main():
 
     for repo in repos:
         for event in g.get_organization("bcgov").get_repo(repo).get_events():
+            # Weed out GH bots and copilot
             if event.actor.login.endswith("[bot]") or event.actor.login == "Copilot":
+                continue
+
+            # Only take in account interesting events. PR Comments
+            if event.type not in events_considered:
                 continue
 
             if event.created_at.date() < datetime.today().date():
