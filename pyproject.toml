@@ -1,24 +1,24 @@
 [project]
 name = "org-event-filter"
 version = "0.1.0"
-description = ""
+description = "GitHub activity tracker"
 authors = [
-    {name = "Pierre Bastianelli",email = "pbastia@gmail.com"}
+    {name = "Pierre Bastianelli", email = "pbastia@gmail.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "pygithub (>=2.8.1,<3.0.0)",
-    "python-dotenv (>=1.1.1,<2.0.0)"
+    "pygithub>=2.8.1,<3.0.0",
+    "python-dotenv>=1.1.1,<2.0.0"
 ]
 
 [project.scripts]
 tool = "org_event_filter.main:main"
 
 [tool.poetry]
+# Poetry-specific config only - NO metadata here
 packages = [{include = "org_event_filter", from = "src"}]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
-
