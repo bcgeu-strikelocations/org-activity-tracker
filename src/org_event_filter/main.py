@@ -1,5 +1,6 @@
 from datetime import datetime, timezone, timedelta
 import os
+import sys
 import zoneinfo
 from dotenv import load_dotenv
 from github import Github
@@ -17,24 +18,17 @@ events_considered = [
 ]
 
 
-repos = [
-    'cas-registration', # CAS OBPS
-    'cas-airflow', # CAS Airflow
-    'nr-site-registry', # EPD
-    'nr-compliance-enforcement', # C&E  - Wolverine
-    'lcfs', # Zelda
-    'reserve-rec-api', # Parks - Osprey
-    # 'marklise/parks-reso-admin', # Parks - Osprey - Active Fork
-    'nr-forests-access-management', # FSA
-    'nr-forest-client', # FSA
-]
-
-
 
 def main():
 
     auth = Auth.Token(os.getenv("GH_API_KEY"))
     g = Github(auth=auth)
+    
+    # Get all bcgov public repos
+    org = g.get_organization("bcgov")
+    repos = [repo.name for repo in org.get_repos(type='public')]
+    
+    print(f"# Tracking {len(repos)} repositories from bcgov organization", file=sys.stderr)
 
     for repo in repos:
         for event in g.get_organization("bcgov").get_repo(repo).get_events():
