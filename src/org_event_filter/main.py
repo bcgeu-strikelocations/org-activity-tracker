@@ -72,11 +72,13 @@ def main():
     output_file = output_dir / f"activity-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.csv"
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    # Get all bcgov public repos (lazy iteration)
+    # Get all bcgov public repos sorted by most recent activity
     org = g.get_organization("bcgov")
-    repos = org.get_repos(type='public')
+    repos = org.get_repos(type='public', sort='pushed', direction='desc')
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=7)
     
     print(f"# Starting to track bcgov organization repositories...", file=sys.stderr)
+    print(f"# Sorting by most recent activity (pushed_at)", file=sys.stderr)
     print(f"# Output file: {output_file}", file=sys.stderr)
     
     repo_count = 0
@@ -95,6 +97,12 @@ def main():
             # Skip archived repos (can't have new activity)
             if repo_obj.archived:
                 continue
+            
+            # Check if repo has activity in our time window
+            if repo_obj.pushed_at and repo_obj.pushed_at < cutoff_date:
+                # Repos are sorted by pushed_at, so we can stop here
+                print(f"# Reached repos with no activity in last 7 days (last checked: {repo_obj.name})", file=sys.stderr)
+                break
             
             repo_count += 1
             repo = repo_obj.name
