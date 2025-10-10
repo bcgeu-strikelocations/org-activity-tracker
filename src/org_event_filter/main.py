@@ -19,6 +19,26 @@ events_considered = [
     "PushEvent",
 ]
 
+# Bot/automation accounts to filter out
+BOT_PATTERNS = [
+    "[bot]",           # Most GitHub Apps (renovate[bot], dependabot[bot], etc.)
+    "dependabot",      # Legacy dependabot
+    "renovate",        # Renovate without [bot]
+    "github-actions",  # GitHub Actions bot
+    "copilot",         # GitHub Copilot
+    "snyk-bot",        # Snyk security
+    "codecov",         # Codecov bots
+    "sonarcloud",      # SonarCloud
+    "imgbot",          # Image optimization
+    "greenkeeper",     # Greenkeeper (legacy)
+    "mergify",         # Mergify bot
+]
+
+def is_bot(username):
+    """Check if a username matches known bot patterns."""
+    username_lower = username.lower()
+    return any(pattern.lower() in username_lower for pattern in BOT_PATTERNS)
+
 
 
 def main():
@@ -58,8 +78,8 @@ def main():
             
             try:
                 for event in repo_obj.get_events():
-                    # Weed out GH bots and copilot
-                    if event.actor.login.endswith("[bot]") or event.actor.login == "Copilot":
+                    # Filter out bots and automation accounts
+                    if is_bot(event.actor.login):
                         continue
 
                     # Only take in account interesting events. PR Comments
