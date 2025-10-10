@@ -53,12 +53,14 @@ def main():
     Main function to track bcgov organization activity.
     
     Processes all active (non-archived) repositories in the bcgov organization,
-    filters events from the last 7 days, excludes bot/automation accounts, and
-    generates a CSV report with summary statistics.
+    filters events within the specified lookback window, excludes bot/automation
+    accounts, and generates a CSV report with summary statistics.
     
     Environment Variables:
         GH_API_KEY: GitHub Personal Access Token (required)
         OUTPUT_DIR: Output directory for CSV files (default: 'output')
+        LOOKBACK_HOURS: Number of hours to look back for events (default: 168)
+                       Examples: 1 (1 hour), 24 (1 day), 168 (7 days)
     
     Output:
         - CSV file: output/activity-YYYY-MM-DD.csv
@@ -72,12 +74,16 @@ def main():
     output_file = output_dir / f"activity-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.csv"
     output_dir.mkdir(parents=True, exist_ok=True)
     
+    # Get lookback window from environment (default 168 hours = 7 days)
+    lookback_hours = float(os.getenv("LOOKBACK_HOURS", "168"))
+    cutoff_date = datetime.now(timezone.utc) - timedelta(hours=lookback_hours)
+    
     # Get all bcgov public repos sorted by most recent activity
     org = g.get_organization("bcgov")
     repos = org.get_repos(type='public', sort='pushed', direction='desc')
-    cutoff_date = datetime.now(timezone.utc) - timedelta(days=7)
     
     print(f"# Starting to track bcgov organization repositories...", file=sys.stderr)
+    print(f"# Lookback window: {lookback_hours} hours ({lookback_hours / 24:.1f} days)", file=sys.stderr)
     print(f"# Sorting by most recent activity (pushed_at)", file=sys.stderr)
     print(f"# Output file: {output_file}", file=sys.stderr)
     
@@ -101,7 +107,7 @@ def main():
             # Check if repo has activity in our time window
             if repo_obj.pushed_at and repo_obj.pushed_at < cutoff_date:
                 # Repos are sorted by pushed_at, so we can stop here
-                print(f"# Reached repos with no activity in last 7 days (last checked: {repo_obj.name})", file=sys.stderr)
+                print(f"# Reached repos with no activity in lookback window (last checked: {repo_obj.name})", file=sys.stderr)
                 break
             
             repo_count += 1
@@ -120,8 +126,8 @@ def main():
                     if event.type not in events_considered:
                         continue
 
-                    # Only capture events from the last 7 days
-                    if event.created_at < datetime.now(timezone.utc) - timedelta(days=7):
+                    # Only capture events within our lookback window
+                    if event.created_at < cutoff_date:
                         break
 
                     event_count += 1
