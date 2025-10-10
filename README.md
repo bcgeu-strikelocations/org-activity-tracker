@@ -1,33 +1,128 @@
-# Github Organization Activity Tracker
+# GitHub Organization Activity Tracker
 
-A small set of scripts allowing to watch and save activity on github repos
+Automated tracking of developer activity across all active bcgov GitHub repositories. Runs weekly via GitHub Actions and generates CSV reports of commits, pull requests, reviews, and other development activities.
 
+## Features
+
+- 🔄 **Automated weekly runs** via GitHub Actions
+- 📊 **Tracks all active bcgov repos** (~500-600 repositories)
+- 🤖 **Filters out bots** (dependabot, renovate, github-actions, etc.)
+- 📝 **CSV output** with proper headers and formatting
+- 🎯 **7-day lookback** period for weekly reports
+- ⚡ **Performance optimized** (skips archived repos, lazy iteration)
+- 📈 **Summary statistics** (events by type, top contributors)
 
 ## Installation
 
-1. Install [poetry](https://python-poetry.org/docs/#installation)
-1. Run `poetry install` to setup the virtual environment.
-   <br>
-   We recommended to [set the virtual environment in the local folder](https://python-poetry.org/docs/configuration/#virtualenvsin-project) for easier management, reset and configuration of the IDE
+1. Install [Poetry](https://python-poetry.org/docs/#installation) (requires Poetry 2.0+)
+2. Run `poetry install` to setup the virtual environment
 
-## Running the script
-
-1. Create a github token (classic or fine grained) with your personal account. The token doesn't need any permissions, the tool only executes public api requests.
-1. You can tweak the lookup parameters (events, repos) in `main.py`
-1. Run the tool: `poetry run tool`. Output will be printed to the console in CSV format
+## Configuration
 
 ### GitHub Personal Access Token (PAT)
 
-Create a GitHub Personal Access Token:
+This tool requires a GitHub Personal Access Token to avoid rate limiting.
+
+**Create a Classic Token:**
 1. Go to: https://github.com/settings/tokens
 2. Generate new token (classic)
-3. Expiration: 30 days
-4. Scopes: Leave all unchecked
+3. Expiration: 30 days (or your preference)
+4. Scopes: **Leave all unchecked** (no permissions needed for public data)
 5. Copy the token
-6. Click "Configure SSO" next to your token
+6. Click **"Configure SSO"** next to your token
 7. Authorize for `bcgov` organization
 
-Create a `.env` file with your token:
+**Set the token:**
+
+Create a `.env` file in the project root:
 ```bash
 echo 'GH_API_KEY=your_token_here' > .env
 ```
+
+_Alternative: Set as environment variable with `export GH_API_KEY="your_token_here"`_
+
+## Running Locally
+
+```bash
+# Run with default settings
+poetry run tool
+
+# Customize output directory
+OUTPUT_DIR=/custom/path poetry run tool
+```
+
+Output will be written to `output/activity-YYYY-MM-DD.csv`
+
+## Automated Runs
+
+The tool runs automatically every Sunday at midnight UTC via GitHub Actions. CSV artifacts are retained for 90 days.
+
+**Manual trigger:**
+1. Go to the Actions tab
+2. Select "Weekly Activity Tracker"
+3. Click "Run workflow"
+
+## What's Tracked
+
+**Event Types:**
+- CreateEvent (branch/tag creation)
+- PushEvent (commits)
+- PullRequestEvent (PRs opened/closed)
+- PullRequestReviewEvent (PR reviews)
+- PullRequestReviewCommentEvent (review comments)
+
+**Filters Applied:**
+- ✅ Last 7 days only
+- ✅ Active repos only (archived repos skipped)
+- ✅ Human activity only (bots/automation filtered out)
+- ✅ bcgov organization only
+
+## Output Format
+
+**CSV file:** `output/activity-YYYY-MM-DD.csv`
+
+```csv
+Repository,Event Type,Actor,Timestamp
+bcgov/cas-registration,PushEvent,joshgamache,2025-10-09 21:01:10-07:00
+bcgov/cas-registration,PullRequestEvent,joshgamache,2025-10-09 21:01:09-07:00
+bcgov/lcfs,PushEvent,prv-proton,2025-10-09 15:28:43-07:00
+```
+
+## Configuration Options
+
+### Environment Variables
+
+- `GH_API_KEY` - GitHub Personal Access Token (required)
+- `OUTPUT_DIR` - Output directory for CSV files (default: `output`)
+
+### Event Types
+
+To modify which event types are tracked, edit `events_considered` in `src/org_event_filter/main.py`
+
+### Bot Filtering
+
+To add more bot patterns, edit `BOT_PATTERNS` in `src/org_event_filter/main.py`
+
+## Performance
+
+- **Repos processed:** ~500-600 active repos (archived repos skipped)
+- **Runtime:** ~3 minutes for full run
+- **API calls:** ~500-1200 per run
+- **Rate limit usage:** ~0.14% of 5000 calls/hour limit
+
+## Development
+
+```bash
+# Install dependencies
+poetry install
+
+# Run locally
+poetry run tool
+
+# Run tests (if added)
+poetry run pytest
+```
+
+## License
+
+See LICENSE file for details.
