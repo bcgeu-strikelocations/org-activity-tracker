@@ -29,9 +29,7 @@ jobs:
       - name: Run tracker
         env:
           GH_API_KEY: ${{ secrets.GH_API_KEY }}
-        run: |
-          mkdir -p output
-          poetry run tool > output/activity-$(date +%Y-%m-%d).csv
+        run: poetry run tool
 
       - name: Upload CSV artifact
         uses: actions/upload-artifact@v4
