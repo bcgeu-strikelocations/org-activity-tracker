@@ -34,6 +34,10 @@ def main():
     event_count = 0
 
     for repo_obj in repos:
+        # Skip archived repos (can't have new activity)
+        if repo_obj.archived:
+            continue
+        
         repo_count += 1
         repo = repo_obj.name
         
