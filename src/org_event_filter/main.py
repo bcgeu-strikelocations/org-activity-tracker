@@ -59,8 +59,8 @@ def main():
     Environment Variables:
         GH_API_KEY: GitHub Personal Access Token (required)
         OUTPUT_DIR: Output directory for CSV files (default: 'output')
-        LOOKBACK_DAYS: Number of days to look back for events (default: 7)
-                      Can use fractions (e.g., 0.042 = 1 hour)
+        LOOKBACK_HOURS: Number of hours to look back for events (default: 168)
+                       Examples: 1 (1 hour), 24 (1 day), 168 (7 days)
     
     Output:
         - CSV file: output/activity-YYYY-MM-DD.csv
@@ -74,16 +74,16 @@ def main():
     output_file = output_dir / f"activity-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.csv"
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    # Get lookback window from environment (default 7 days)
-    lookback_days = float(os.getenv("LOOKBACK_DAYS", "7"))
-    cutoff_date = datetime.now(timezone.utc) - timedelta(days=lookback_days)
+    # Get lookback window from environment (default 168 hours = 7 days)
+    lookback_hours = float(os.getenv("LOOKBACK_HOURS", "168"))
+    cutoff_date = datetime.now(timezone.utc) - timedelta(hours=lookback_hours)
     
     # Get all bcgov public repos sorted by most recent activity
     org = g.get_organization("bcgov")
     repos = org.get_repos(type='public', sort='pushed', direction='desc')
     
     print(f"# Starting to track bcgov organization repositories...", file=sys.stderr)
-    print(f"# Lookback window: {lookback_days} days ({lookback_days * 24:.1f} hours)", file=sys.stderr)
+    print(f"# Lookback window: {lookback_hours} hours ({lookback_hours / 24:.1f} days)", file=sys.stderr)
     print(f"# Sorting by most recent activity (pushed_at)", file=sys.stderr)
     print(f"# Output file: {output_file}", file=sys.stderr)
     

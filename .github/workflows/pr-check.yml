@@ -26,7 +26,7 @@ jobs:
       - name: Run tracker (1-hour window)
         env:
           GH_API_KEY: ${{ secrets.GH_API_KEY }}
-          LOOKBACK_DAYS: 0.042 # 1 hour = 1/24 days
+          LOOKBACK_HOURS: 1
         run: |
           echo "Testing with 1-hour lookback window..."
           poetry run tool
