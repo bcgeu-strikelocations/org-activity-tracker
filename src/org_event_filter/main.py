@@ -1,4 +1,5 @@
 from datetime import datetime, timezone, timedelta
+from collections import Counter
 import csv
 import os
 import sys
@@ -61,6 +62,11 @@ def main():
     repo_count = 0
     event_count = 0
     
+    # Track statistics
+    event_types = Counter()
+    contributors = Counter()
+    repo_activity = Counter()
+    
     with open(output_file, 'w', newline='') as csvfile:
         writer = csv.writer(csvfile)
         writer.writerow(['Repository', 'Event Type', 'Actor', 'Timestamp'])
@@ -91,6 +97,12 @@ def main():
                         break
 
                     event_count += 1
+                    
+                    # Collect statistics
+                    event_types[event.type] += 1
+                    contributors[event.actor.login] += 1
+                    repo_activity[event.repo.name] += 1
+                    
                     # Write to CSV
                     timestamp = event.created_at.astimezone(zoneinfo.ZoneInfo('America/Vancouver'))
                     writer.writerow([event.repo.name, event.type, event.actor.login, timestamp])
@@ -99,6 +111,25 @@ def main():
     
     print(f"# Completed! Processed {repo_count} repositories, found {event_count} events", file=sys.stderr)
     print(f"# Output written to: {output_file}", file=sys.stderr)
+    
+    # Print summary statistics
+    if event_count > 0:
+        print(f"\n# === Summary Statistics ===", file=sys.stderr)
+        
+        print(f"#\n# Events by Type:", file=sys.stderr)
+        for event_type, count in event_types.most_common():
+            percentage = (count / event_count) * 100
+            print(f"#   {event_type:<30} {count:>5} ({percentage:>5.1f}%)", file=sys.stderr)
+        
+        print(f"#\n# Top 10 Contributors:", file=sys.stderr)
+        for i, (contributor, count) in enumerate(contributors.most_common(10), 1):
+            print(f"#   {i:>2}. {contributor:<30} {count:>5} events", file=sys.stderr)
+        
+        print(f"#\n# Top 10 Most Active Repos:", file=sys.stderr)
+        for i, (repo, count) in enumerate(repo_activity.most_common(10), 1):
+            print(f"#   {i:>2}. {repo:<40} {count:>5} events", file=sys.stderr)
+        
+        print(f"#\n# === End Summary ===\n", file=sys.stderr)
 
 if __name__ == "__main__":
     main()
