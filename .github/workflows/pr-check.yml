@@ -1,0 +1,48 @@
+name: PR Check
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      
+      - name: Install Poetry
+        run: |
+          curl -sSL https://install.python-poetry.org | python3 -
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      
+      - name: Install dependencies
+        run: poetry install
+      
+      - name: Run tracker (1-hour window)
+        env:
+          GH_API_KEY: ${{ secrets.GH_API_KEY }}
+          LOOKBACK_DAYS: 0.042  # 1 hour = 1/24 days
+        run: |
+          echo "Testing with 1-hour lookback window..."
+          poetry run tool
+          echo "✅ Tool executed successfully!"
+      
+      - name: Verify output
+        run: |
+          if [ -f output/activity-$(date +%Y-%m-%d).csv ]; then
+            echo "✅ CSV file created"
+            lines=$(wc -l < output/activity-$(date +%Y-%m-%d).csv)
+            echo "CSV has $lines lines (including header)"
+            head -5 output/activity-$(date +%Y-%m-%d).csv
+          else
+            echo "❌ CSV file not found"
+            exit 1
+          fi
+
