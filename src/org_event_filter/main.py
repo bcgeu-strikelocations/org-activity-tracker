@@ -41,9 +41,6 @@ BOT_PATTERNS = [
     "snyk-bot",        # Snyk security
     "codecov",         # Codecov bots
     "sonarcloud",      # SonarCloud
-    "imgbot",          # Image optimization
-    "greenkeeper",     # Greenkeeper (legacy)
-    "mergify",         # Mergify bot
 ]
 
 def is_bot(username):
