@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import os
 import zoneinfo
 from dotenv import load_dotenv
@@ -46,7 +46,8 @@ def main():
             if event.type not in events_considered:
                 continue
 
-            if event.created_at.date() < datetime.today().date():
+            # Only capture events from the last 7 days
+            if event.created_at < datetime.now(timezone.utc) - timedelta(days=7):
                 break
 
             print(f"{event.repo.name.ljust(35)}     , {event.type.ljust(25)} , {event.actor.login.ljust(25)} , {event.created_at.astimezone(zoneinfo.ZoneInfo('America/Vancouver'))}")
