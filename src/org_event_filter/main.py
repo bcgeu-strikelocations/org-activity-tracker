@@ -1,3 +1,14 @@
+"""
+GitHub Organization Activity Tracker
+
+Tracks developer activity across all active bcgov GitHub repositories.
+Generates CSV reports of commits, pull requests, reviews, and other development
+activities while filtering out bot/automation accounts.
+
+Output: CSV file with Repository, Event Type, Actor, and Timestamp columns
+Statistics: Summary of events by type, top contributors, and most active repos
+"""
+
 from datetime import datetime, timezone, timedelta
 from collections import Counter
 import csv
@@ -40,10 +51,22 @@ def is_bot(username):
     username_lower = username.lower()
     return any(pattern.lower() in username_lower for pattern in BOT_PATTERNS)
 
-
-
 def main():
-
+    """
+    Main function to track bcgov organization activity.
+    
+    Processes all active (non-archived) repositories in the bcgov organization,
+    filters events from the last 7 days, excludes bot/automation accounts, and
+    generates a CSV report with summary statistics.
+    
+    Environment Variables:
+        GH_API_KEY: GitHub Personal Access Token (required)
+        OUTPUT_DIR: Output directory for CSV files (default: 'output')
+    
+    Output:
+        - CSV file: output/activity-YYYY-MM-DD.csv
+        - Summary statistics printed to stderr
+    """
     auth = Auth.Token(os.getenv("GH_API_KEY"))
     g = Github(auth=auth)
     
