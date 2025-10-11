@@ -35,15 +35,15 @@ jobs:
       - name: Verify output
         run: |
           # Use Pacific timezone to match script output
-          PACIFIC_DATE=$(TZ='America/Vancouver' date +%Y-%m-%d)
-          if [ -f output/activity-${PACIFIC_DATE}.csv ]; then
+          LOCAL_DATE=$(TZ='America/Vancouver' date +%Y-%m-%d)
+          if [ -f output/activity-${LOCAL_DATE}.csv ]; then
             echo "✅ CSV file created"
-            lines=$(wc -l < output/activity-${PACIFIC_DATE}.csv)
+            lines=$(wc -l < output/activity-${LOCAL_DATE}.csv)
             echo "CSV has $lines lines (including header)"
-            head -5 output/activity-${PACIFIC_DATE}.csv
+            head -5 output/activity-${LOCAL_DATE}.csv
           else
             echo "❌ CSV file not found"
-            echo "Looking for: output/activity-${PACIFIC_DATE}.csv"
+            echo "Looking for: output/activity-${LOCAL_DATE}.csv"
             ls -la output/
             exit 1
           fi
