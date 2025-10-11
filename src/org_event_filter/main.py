@@ -23,9 +23,9 @@ from github import Auth
 load_dotenv()
 
 events_considered = [
-    "PushEvent",                   # Direct code contributions
-    "PullRequestEvent",            # PR creation/closure
-    "PullRequestReviewEvent",      # Code reviews (approve/reject)
+    "PushEvent",                     # Direct code contributions
+    "PullRequestEvent",              # PR creation/closure
+    "PullRequestReviewEvent",        # Code reviews (approve/reject)
     "PullRequestReviewCommentEvent", # Review comments (if commenting, should be working)
 ]
 
