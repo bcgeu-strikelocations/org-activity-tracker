@@ -24,11 +24,9 @@ import json
 load_dotenv()
 
 events_considered = [
-    "CreateEvent",
-    "PullRequestEvent",
-    "PullRequestReviewEvent",
-    "PullRequestReviewCommentEvent",
-    "PushEvent",
+    "PushEvent",                    # Direct code contributions
+    "PullRequestEvent",            # PR creation/closure
+    "PullRequestReviewEvent",      # Code reviews (approve/reject)
 ]
 
 # Bot/automation accounts to filter out

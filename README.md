@@ -65,11 +65,11 @@ The tool runs automatically every Sunday at midnight UTC via GitHub Actions. CSV
 ## What's Tracked
 
 **Event Types:**
-- CreateEvent (branch/tag creation)
-- PushEvent (commits)
-- PullRequestEvent (PRs opened/closed)
-- PullRequestReviewEvent (PR reviews)
-- PullRequestReviewCommentEvent (review comments)
+- PushEvent (direct code contributions)
+- PullRequestEvent (PR creation/closure)
+- PullRequestReviewEvent (code reviews - approve/reject)
+
+**Note:** Focused on core development activities. Automated events and granular comments are filtered out for cleaner insights.
 
 **Filters Applied:**
 - ✅ Last 7 days only
