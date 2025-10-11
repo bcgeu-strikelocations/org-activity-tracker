@@ -19,20 +19,18 @@ from pathlib import Path
 from dotenv import load_dotenv
 from github import Github
 from github import Auth
-import json
 
 load_dotenv()
 
 events_considered = [
-    "CreateEvent",
-    "PullRequestEvent",
-    "PullRequestReviewEvent",
-    "PullRequestReviewCommentEvent",
-    "PushEvent",
+    "PushEvent",                     # Direct code contributions
+    "PullRequestEvent",              # PR creation/closure
+    "PullRequestReviewEvent",        # Code reviews (approve/reject)
+    "PullRequestReviewCommentEvent", # Review comments (if commenting, should be working)
 ]
 
-# Bot/automation accounts to filter out
-BOT_PATTERNS = [
+# Bot/automation accounts to filter out (pre-compiled lowercase for performance)
+BOT_PATTERNS_LOWER = [
     "[bot]",           # Most GitHub Apps (renovate[bot], dependabot[bot], etc.)
     "dependabot",      # Legacy dependabot
     "renovate",        # Renovate without [bot]
@@ -46,7 +44,7 @@ BOT_PATTERNS = [
 def is_bot(username):
     """Check if a username matches known bot patterns."""
     username_lower = username.lower()
-    return any(pattern.lower() in username_lower for pattern in BOT_PATTERNS)
+    return any(pattern in username_lower for pattern in BOT_PATTERNS_LOWER)
 
 def main():
     """
@@ -118,17 +116,17 @@ def main():
             
             try:
                 for event in repo_obj.get_events():
-                    # Filter out bots and automation accounts
+                    # Filter out bots first (most common filter)
                     if is_bot(event.actor.login):
-                        continue
-
-                    # Only take in account interesting events. PR Comments
-                    if event.type not in events_considered:
                         continue
 
                     # Only capture events within our lookback window
                     if event.created_at < cutoff_date:
                         break
+
+                    # Only take in account interesting events
+                    if event.type not in events_considered:
+                        continue
 
                     event_count += 1
                     

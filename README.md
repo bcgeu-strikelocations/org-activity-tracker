@@ -5,7 +5,7 @@ Automated tracking of developer activity across all active bcgov GitHub reposito
 ## Features
 
 - 🔄 **Automated weekly runs** via GitHub Actions
-- 📊 **Tracks all active bcgov repos** (~500-600 repositories)
+- 📊 **Tracks all active bcgov repos** (~2,400 repositories)
 - 🤖 **Filters out bots** (dependabot, renovate, github-actions, etc.)
 - 📝 **CSV output** with proper headers and formatting
 - 🎯 **7-day lookback** period for weekly reports
@@ -65,11 +65,12 @@ The tool runs automatically every Sunday at midnight UTC via GitHub Actions. CSV
 ## What's Tracked
 
 **Event Types:**
-- CreateEvent (branch/tag creation)
-- PushEvent (commits)
-- PullRequestEvent (PRs opened/closed)
-- PullRequestReviewEvent (PR reviews)
-- PullRequestReviewCommentEvent (review comments)
+- PushEvent (direct code contributions)
+- PullRequestEvent (PR creation/closure)
+- PullRequestReviewEvent (code reviews - approve/reject)
+- PullRequestReviewCommentEvent (review comments - if commenting, should be working)
+
+**Note:** Focused on core development activities. Automated events are filtered out for cleaner insights.
 
 **Filters Applied:**
 - ✅ Last 7 days only
@@ -105,10 +106,11 @@ To add more bot patterns, edit `BOT_PATTERNS` in `src/org_event_filter/main.py`
 
 ## Performance
 
-- **Repos processed:** ~500-600 active repos (archived repos skipped)
-- **Runtime:** ~3 minutes for full run
-- **API calls:** ~500-1200 per run
-- **Rate limit usage:** ~0.14% of 5000 calls/hour limit
+- **Repos processed:** 216 active repos (of ~2,400 total, early termination at inactive repos)
+- **Runtime:** ~4 minutes for full run
+- **Events found:** ~2,300 events per week (7-day lookback)
+- **API efficiency:** Early termination stops at repos with no recent activity
+- **Rate limit usage:** ~4.3% of 5000 calls/hour limit
 
 ## Development
 
