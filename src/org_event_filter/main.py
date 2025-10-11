@@ -132,12 +132,13 @@ def main():
                     
                     # Collect statistics
                     event_types[event.type] += 1
-                    contributors[event.actor.login] += 1
+                    actor = event.actor.login if event.actor and event.actor.login else 'unknown'
+                    contributors[actor] += 1
                     repo_activity[event.repo.name] += 1
                     
                     # Write to CSV
                     timestamp = event.created_at.astimezone(zoneinfo.ZoneInfo('America/Vancouver'))
-                    writer.writerow([event.repo.name, event.type, event.actor.login, timestamp])
+                    writer.writerow([event.repo.name, event.type, actor, timestamp])
             except Exception as e:
                 print(f"# Warning: Error processing repo {repo}: {e}", file=sys.stderr)
     
