@@ -110,7 +110,7 @@ To add more bot patterns, edit `BOT_PATTERNS` in `src/org_event_filter/main.py`
 - **Runtime:** ~4 minutes for full run
 - **Events found:** ~2,300 events per week (7-day lookback)
 - **API efficiency:** Early termination stops at repos with no recent activity
-- **Rate limit usage:** ~0.05% of 5000 calls/hour limit
+- **Rate limit usage:** ~4.3% of 5000 calls/hour limit
 
 ## Development
 
