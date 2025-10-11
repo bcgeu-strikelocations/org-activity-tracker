@@ -26,6 +26,7 @@ events_considered = [
     "PushEvent",                   # Direct code contributions
     "PullRequestEvent",            # PR creation/closure
     "PullRequestReviewEvent",      # Code reviews (approve/reject)
+    "PullRequestReviewCommentEvent", # Review comments (if commenting, should be working)
 ]
 
 # Bot/automation accounts to filter out (pre-compiled lowercase for performance)

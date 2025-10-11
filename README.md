@@ -68,8 +68,9 @@ The tool runs automatically every Sunday at midnight UTC via GitHub Actions. CSV
 - PushEvent (direct code contributions)
 - PullRequestEvent (PR creation/closure)
 - PullRequestReviewEvent (code reviews - approve/reject)
+- PullRequestReviewCommentEvent (review comments - if commenting, should be working)
 
-**Note:** Focused on core development activities. Automated events and granular comments are filtered out for cleaner insights.
+**Note:** Focused on core development activities. Automated events are filtered out for cleaner insights.
 
 **Filters Applied:**
 - ✅ Last 7 days only
