@@ -95,7 +95,7 @@ def main():
     
     with open(output_file, 'w', newline='') as csvfile:
         writer = csv.writer(csvfile)
-        writer.writerow(['Repository', 'Event Type', 'Actor', 'Timestamp'])
+        writer.writerow(['Repository', 'EventType', 'Actor', 'Timestamp'])
 
         for repo_obj in repos:
             # Skip archived repos (can't have new activity)
