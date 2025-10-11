@@ -70,9 +70,9 @@ def main():
     # Set up output file
     output_dir = Path(os.getenv("OUTPUT_DIR", "output"))
     # Use Pacific timezone for filename to match CSV timestamps
-    pacific_tz = zoneinfo.ZoneInfo('America/Vancouver')
-    pacific_date = datetime.now(pacific_tz).strftime('%Y-%m-%d')
-    output_file = output_dir / f"activity-{pacific_date}.csv"
+    local_tz = zoneinfo.ZoneInfo('America/Vancouver')
+    local_date = datetime.now(local_tz).strftime('%Y-%m-%d')
+    output_file = output_dir / f"activity-{local_date}.csv"
     output_dir.mkdir(parents=True, exist_ok=True)
     
     # Get lookback window from environment (default 168 hours = 7 days)
