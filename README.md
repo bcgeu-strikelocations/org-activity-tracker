@@ -120,9 +120,6 @@ poetry install
 
 # Run locally
 poetry run tool
-
-# Run tests (if added)
-poetry run pytest
 ```
 
 ## License

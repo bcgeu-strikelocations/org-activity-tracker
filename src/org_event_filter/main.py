@@ -69,7 +69,10 @@ def main():
     
     # Set up output file
     output_dir = Path(os.getenv("OUTPUT_DIR", "output"))
-    output_file = output_dir / f"activity-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.csv"
+    # Use Pacific timezone for filename to match CSV timestamps
+    local_tz = zoneinfo.ZoneInfo('America/Vancouver')
+    local_date = datetime.now(local_tz).strftime('%Y-%m-%d')
+    output_file = output_dir / f"activity-{local_date}.csv"
     output_dir.mkdir(parents=True, exist_ok=True)
     
     # Get lookback window from environment (default 168 hours = 7 days)
@@ -95,7 +98,7 @@ def main():
     
     with open(output_file, 'w', newline='') as csvfile:
         writer = csv.writer(csvfile)
-        writer.writerow(['Repository', 'Event Type', 'Actor', 'Timestamp'])
+        writer.writerow(['Repository', 'Event', 'Actor', 'Timestamp'])
 
         for repo_obj in repos:
             # Skip archived repos (can't have new activity)
@@ -132,12 +135,15 @@ def main():
                     
                     # Collect statistics
                     event_types[event.type] += 1
-                    contributors[event.actor.login] += 1
-                    repo_activity[event.repo.name] += 1
+                    actor = event.actor.login if event.actor and event.actor.login else 'unknown'
+                    contributors[actor] += 1
+                    # Remove redundant "bcgov/" prefix since this is a single-org report
+                    repo_name = event.repo.name.replace('bcgov/', '')
+                    repo_activity[repo_name] += 1
                     
                     # Write to CSV
                     timestamp = event.created_at.astimezone(zoneinfo.ZoneInfo('America/Vancouver'))
-                    writer.writerow([event.repo.name, event.type, event.actor.login, timestamp])
+                    writer.writerow([repo_name, event.type, actor, timestamp])
             except Exception as e:
                 print(f"# Warning: Error processing repo {repo}: {e}", file=sys.stderr)
     
