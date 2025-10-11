@@ -5,7 +5,7 @@ Automated tracking of developer activity across all active bcgov GitHub reposito
 ## Features
 
 - 🔄 **Automated weekly runs** via GitHub Actions
-- 📊 **Tracks all active bcgov repos** (~500-600 repositories)
+- 📊 **Tracks all active bcgov repos** (~2,400 repositories)
 - 🤖 **Filters out bots** (dependabot, renovate, github-actions, etc.)
 - 📝 **CSV output** with proper headers and formatting
 - 🎯 **7-day lookback** period for weekly reports
@@ -105,7 +105,7 @@ To add more bot patterns, edit `BOT_PATTERNS` in `src/org_event_filter/main.py`
 
 ## Performance
 
-- **Repos processed:** ~500-600 active repos (archived repos skipped)
+- **Repos processed:** ~2,400 total repos (archived repos skipped automatically)
 - **Runtime:** ~3 minutes for full run
 - **API calls:** ~500-1200 per run
 - **Rate limit usage:** ~0.14% of 5000 calls/hour limit
