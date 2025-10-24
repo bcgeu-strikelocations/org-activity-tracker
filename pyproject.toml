@@ -14,6 +14,8 @@ dependencies = [
 
 [project.scripts]
 tool = "org_event_filter.main:main"
+submit = "submission.submit:main"
+scrape = "submission.scraper:scrape"
 
 [tool.poetry]
 # Poetry-specific config only - NO metadata here
