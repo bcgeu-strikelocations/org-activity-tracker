@@ -1,12 +1,20 @@
 import csv
 from datetime import date, datetime
 import json
+import os
 from zoneinfo import ZoneInfo
 import requests
+
+from org_event_filter.main import is_bot
 
 
 def to_vancouver_time(utc_string):
     return datetime.fromisoformat(utc_string).astimezone(ZoneInfo("America/Vancouver"))
+
+
+excluded_manager_logins = [
+    gh_handle.strip() for gh_handle in os.getenv("EXCLUDED_MANAGERS").split(",")
+]
 
 
 def scrape():
@@ -55,6 +63,11 @@ def save(data):
 
         if not vancouver_date in collected_data:
             collected_data[vancouver_date] = []
+
+        username = data_point["pusher"]["login"]
+
+        if is_bot(username) or username in excluded_manager_logins:
+            continue
 
         collected_data[vancouver_date].append(data_point)
 
