@@ -17,13 +17,11 @@ excluded_manager_logins = [
 ]
 
 
-def scrape():
+def scrape_activity(repo: str, since: date):
     org = "bcgov"
-    repo = "cas-registration"
+    repo = repo
     url = f"https://github.com/{org}/{repo}/activity"
     query = "?after="
-
-    until_date = date(2025, 9, 24)
 
     initial_response = requests.get(f"{url}", headers={"Accept": "application/json"})
     initial_json = initial_response.json()
@@ -33,7 +31,7 @@ def scrape():
 
     last_date = to_vancouver_time(data[-1]["pushedAt"]).date()
 
-    while last_date > until_date:
+    while last_date > since:
         print(f"{url}{query}{next_cursor}")
         next_response = requests.get(
             f"{url}{query}{next_cursor}", headers={"Accept": "application/json"}
@@ -71,8 +69,9 @@ def save(data):
 
         collected_data[vancouver_date].append(data_point)
 
+    # Save to individual files
     for date_key, events in collected_data.items():
-        # Save to individual files
+
         file_name = f"output/{repo}-{date_key.year}-{date_key.month}-{date_key.day}"
         print(f"Processing - {file_name}")
         with (
@@ -92,6 +91,6 @@ def save(data):
                     ]
                 )
 
-            raw_txt_file.writelines([json.dumps(events, indent=2)])
+            raw_txt_file.writelines(["JSON data:", json.dumps(events, indent=2)])
 
     print("Success!")
