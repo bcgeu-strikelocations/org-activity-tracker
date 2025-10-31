@@ -1,39 +1,39 @@
-name: Weekly Activity Tracker
+# name: Weekly Activity Tracker
 
-on:
-  schedule:
-    - cron: "0 0 * * 0" # Every Sunday at midnight UTC
-  workflow_dispatch: # Allow manual runs
+# on:
+#   schedule:
+#     - cron: "0 0 * * 0" # Every Sunday at midnight UTC
+#   workflow_dispatch: # Allow manual runs
 
-jobs:
-  track-activity:
-    runs-on: ubuntu-latest
+# jobs:
+#   track-activity:
+#     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+#     steps:
+#       - name: Checkout
+#         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+#       - name: Set up Python
+#         uses: actions/setup-python@v5
+#         with:
+#           python-version: "3.12"
 
-      - name: Install Poetry
-        run: |
-          curl -sSL https://install.python-poetry.org | python3 -
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+#       - name: Install Poetry
+#         run: |
+#           curl -sSL https://install.python-poetry.org | python3 -
+#           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
-      - name: Install dependencies
-        run: poetry install
+#       - name: Install dependencies
+#         run: poetry install
 
-      - name: Run tracker
-        env:
-          GH_API_KEY: ${{ secrets.GH_API_KEY }}
-        run: poetry run tool
+#       - name: Run tracker
+#         env:
+#           GH_API_KEY: ${{ secrets.GH_API_KEY }}
+#         run: poetry run tool
 
-      - name: Upload CSV artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: activity-report-${{ github.run_number }}
-          path: output/*.csv
-          retention-days: 90
+#       - name: Upload CSV artifact
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: activity-report-${{ github.run_number }}
+#           path: output/*.csv
+#           retention-days: 90
